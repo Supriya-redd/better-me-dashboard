@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project: Better Me — 30-Day Dashboard</title>
+<style>
+:root{--bg:#fff8f6;--card:#fff;--ink:#342b35;--muted:#827783;--pink:#e98da8;--pink2:#fce3eb;--green:#3c9b78;--line:#f0dfe5;--shadow:0 10px 28px rgba(91,55,72,.08)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8f6,#f8f4ff);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:30px 18px 22px;text-align:center;background:linear-gradient(120deg,#fbe1e9,#eee6ff)}
+header .tag{display:inline-block;border-radius:99px;background:#fff9;padding:6px 12px;color:#8e526a;font-size:12px;font-weight:700;letter-spacing:.05em}
+h1{font-size:clamp(27px,5vw,42px);margin:10px 0 4px}header p{margin:0;color:#765f70}
+main{max-width:1050px;margin:22px auto;padding:0 15px 40px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);grid-column:span 12}
+.half{grid-column:span 6}.third{grid-column:span 4}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.small{font-size:12px;color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}.stat{flex:1;min-width:120px;background:#fff7fa;border-radius:13px;padding:12px}.stat strong{display:block;font-size:23px;color:#b85e7b}
+.progress{height:10px;background:#f5e8ed;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#e98da8,#9c87d8);width:0%;transition:.2s}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;background:#e98da8;color:white;font-weight:700;cursor:pointer}button.secondary{background:#f6edf1;color:#704d5d}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c9b8f0;outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{background:#fff;color:#765f70;border:1px solid var(--line)}.tabs button.active{background:#e98da8;color:white;border-color:#e98da8}
+.panel{display:none}.panel.active{display:block}
+.daylist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.day{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}
+.day label,.check label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.day input,.check input{accent-color:#d97898;width:17px;height:17px;margin-top:3px;flex-shrink:0}
+.day.done{background:#f5fbf8;border-color:#cfe9dc}.day.done .task{text-decoration:line-through;color:#81958c}
+.day .date{font-size:11px;color:#a06b80;font-weight:800}.task{font-size:13px;margin-top:2px}
+.routine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slot{padding:12px;border-radius:13px;background:#fff8fa;border:1px solid var(--line)}.slot b{color:#9e5974}
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.check{padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.field{width:100%;padding:10px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);margin:5px 0 12px}
+textarea.field{min-height:100px;resize:vertical}
+.week{border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;background:#fff}
+.week summary{cursor:pointer;font-weight:750}.week p{color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:680px){.half,.third{grid-column:span 12}.daylist,.routine,.checklist{grid-template-columns:1fr}main{padding:0 12px 30px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">YOUR 30-DAY RESET • HYDERABAD EDITION</span>
+  <h1>Project: Better Me 🌷</h1>
+  <p>December 7, 2026 – January 5, 2027 · One day at a time.</p>
+</header>
+<main>
+  <section class="grid">
+    <div class="card">
+      <h2>You're showing up for yourself ❤️</h2>
+      <div class="small">Your overall challenge progress</div>
+      <div class="progress"><span id="overallBar"></span></div>
+      <div class="stats">
+        <div class="stat"><strong id="daysDone">0/30</strong><span class="small">Challenge days done</span></div>
+        <div class="stat"><strong id="habitDone">0%</strong><span class="small">Today's habits</span></div>
+        <div class="stat"><strong id="streak">0</strong><span class="small">Days completed</span></div>
+      </div>
+      <p class="small" id="todayLabel"></p>
+    </div>
+    <div class="card">
+      <h2>Today's focus ✨</h2>
+      <div id="todayTask" style="font-weight:650">Loading your task…</div>
+      <p class="small">Tick today's special task in the 30-day challenge tab when it's complete.</p>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Dashboard sections">
+    <button class="active" data-tab="challenge">30-day challenge</button>
+    <button data-tab="routine">Daily routine</button>
+    <button data-tab="habits">Habit tracker</button>
+    <button data-tab="growth">Weekly goals</button>
+    <button data-tab="journal">Mood & journal</button>
+  </nav>
+
+  <section id="challenge" class="panel active card">
+    <h2>30-day challenge checklist</h2>
+    <p class="small">Complete your special task each day. Your ticks are saved in this browser on this device.</p>
+    <div class="daylist" id="dayList"></div>
+  </section>
+
+  <section id="routine" class="panel card">
+    <h2>Your everyday timetable</h2>
+    <p class="small">A flexible guide, not a strict test. Shift blocks around classes, errands or rest.</p>
+    <div class="routine">
+      <div class="slot"><b>7:00–7:30 AM</b><br>Wake up, water, freshen up, make your bed.</div>
+      <div class="slot"><b>7:30–8:15 AM</b><br>Walk, yoga, stretching or a home workout.</div>
+      <div class="slot"><b>8:15–9:00 AM</b><br>Breakfast and get ready.</div>
+      <div class="slot"><b>9:00–10:30 AM</b><br>Python Full Stack learning.</div>
+      <div class="slot"><b>10:45 AM–12:00 PM</b><br>JavaScript, Python coding and SQL practice.</div>
+      <div class="slot"><b>12:00–1:00 PM</b><br>General knowledge, science, technology or current affairs.</div>
+      <div class="slot"><b>1:00–2:00 PM</b><br>Lunch and rest.</div>
+      <div class="slot"><b>2:00–3:00 PM</b><br>English: vocabulary, grammar, speaking and listening.</div>
+      <div class="slot"><b>3:00–3:30 PM</b><br>Read 10–15 pages.</div>
+      <div class="slot"><b>4:00–5:00 PM</b><br>Career: resume, LinkedIn, portfolio or interview prep.</div>
+      <div class="slot"><b>5:00–6:00 PM</b><br>Outdoor activity, cycling, dance or strength training.</div>
+      <div class="slot"><b>6:00–7:00 PM</b><br>Hobby time and family.</div>
+      <div class="slot"><b>7:00–8:00 PM</b><br>Dinner and unwind.</div>
+      <div class="slot"><b>8:00–9:00 PM</b><br>Revision and light practice.</div>
+      <div class="slot"><b>9:00–9:30 PM</b><br>Skincare, journal and plan tomorrow.</div>
+      <div class="slot"><b>9:30–10:30 PM</b><br>Relax and sleep. Aim for 7–9 hours.</div>
+    </div>
+  </section>
+
+  <section id="habits" class="panel card">
+    <h2>Daily habit tracker 🌱</h2>
+    <p class="small">Tick these each day. Use the date selector to review another day.</p>
+    <label class="small" for="habitDate">Track date</label>
+    <input class="field" type="date" id="habitDate" min="2026-12-07" max="2027-01-05" value="2026-12-07">
+    <div class="progress"><span id="habitBar"></span></div>
+    <div class="small" id="habitSummary">0 of 10 habits completed</div>
+    <div class="checklist" id="habitList"></div>
+  </section>
+
+  <section id="growth" class="panel card">
+    <h2>Weekly goals 🎯</h2>
+    <div id="weeks"></div>
+  </section>
+
+  <section id="journal" class="panel card">
+    <h2>Mood & journal 💗</h2>
+    <label class="small" for="journalDate">Entry date</label>
+    <input class="field" type="date" id="journalDate" min="2026-12-07" max="2027-01-05" value="2026-12-07">
+    <label class="small" for="mood">How are you feeling today?</label>
+    <select class="field" id="mood">
+      <option value="">Choose a mood</option><option>Happy 😊</option><option>Calm 🌿</option><option>Motivated ✨</option><option>Tired 😴</option><option>Sad 🥺</option><option>Anxious 🌧️</option><option>Mixed feelings 💗</option>
+    </select>
+    <label class="small" for="journalText">A few words about today</label>
+    <textarea class="field" id="journalText" placeholder="What went well? What did you learn? What do you need tomorrow?"></textarea>
+    <button id="saveJournal">Save today's reflection</button>
+    <span class="small" id="savedMsg" aria-live="polite"></span>
+  </section>
+  <footer>Your progress is stored locally in this browser. It won't automatically sync between devices. Be kind to yourself — consistency, not perfection. ❤️</footer>
+</main>
+<script>
+const tasks = [
+["Dec 7","Reset your space: organise your room, study desk and write 5 personal goals."],
+["Dec 8","Complete 3 Python programs and take a 30-minute walk."],
+["Dec 9","Learn 10 English words and practise speaking for 5 minutes."],
+["Dec 10","Learn basic nutrition and prepare one balanced meal."],
+["Dec 11","Learn 5 SQL queries and practise them."],
+["Dec 12","Read 15 pages and write a short summary."],
+["Dec 13","Review week one, reflect and enjoy a self-care evening."],
+["Dec 14","Practise Python functions and solve 5 problems."],
+["Dec 15","Learn JavaScript functions and solve 5 problems."],
+["Dec 16","Practise SQL joins and solve 10 queries."],
+["Dec 17","Record a 2-minute English self-introduction."],
+["Dec 18","Learn HTML/CSS and build a simple webpage."],
+["Dec 19","Learn budgeting, saving and basic financial literacy."],
+["Dec 20","Complete a weekly fitness and learning review."],
+["Dec 21","Start a mini Python project."],
+["Dec 22","Create or improve your GitHub profile."],
+["Dec 23","Practise 10 technical interview questions."],
+["Dec 24","Learn about AI, cloud computing and cybersecurity."],
+["Dec 25","Practise English conversation for 15 minutes."],
+["Dec 26","Update your resume and LinkedIn profile."],
+["Dec 27","Enjoy a relaxed day with family and friends."],
+["Dec 28","Complete your Python mini project."],
+["Dec 29","Build a small JavaScript project."],
+["Dec 30","Learn about personal finance and investing basics."],
+["Dec 31","Try a new healthy recipe and learn about nutrition."],
+["Jan 1","Give yourself a mock technical interview."],
+["Jan 2","Review your achievements and write a letter to your future self."],
+["Jan 3","Set 5 new goals and enjoy a self-care day."],
+["Jan 4","Take a coding assessment and review your fitness habits."],
+["Jan 5","Complete your 30-day review and plan your next month."]
+];
+const habits=["Wake up around 7 AM","Move your body (walk/workout/yoga)","Eat balanced meals","Drink water regularly","Python Full Stack study","Coding or SQL practice","English or general knowledge","Read 10 pages","Career or hobby time","Journal and wind down"];
+const weeks=[
+["Week 1 · Reset & rebuild","Establish a walking habit; organise your space; practise Python basics; build a consistent sleep and study routine."],
+["Week 2 · Build your skills","Practise JavaScript, SQL and English; create a simple webpage; learn basic personal finance."],
+["Week 3 · Confidence & career","Start a Python mini project; improve GitHub; practise interviews; update your resume and LinkedIn."],
+["Week 4 · Become independent","Finish your Python project; build a JavaScript project; learn nutrition and money basics; practise a mock interview."],
+["Final days · Your next chapter","Reflect on progress, celebrate your effort and set realistic goals for the next month."]
+];
+const key="betterMe30_v1";
+let data={};try{data=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){data={}}
+const save=()=>localStorage.setItem(key,JSON.stringify(data));
+const dateAt=(i)=>{let d=new Date(Date.UTC(2026,11,7+i));return d.toISOString().slice(0,10)};
+const todayISO=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const dateIndex=(s)=>Math.round((new Date(s+"T00:00:00Z")-new Date("2026-12-07T00:00:00Z"))/86400000);
+const dayList=document.getElementById("dayList");
+tasks.forEach((t,i)=>{let el=document.createElement("div");el.className="day";let id="task"+i;el.innerHTML=`<label><input type="checkbox" id="${id}"><span><span class="date">DAY ${i+1} · ${t[0]}</span><div class="task">${t[1]}</div></span></label>`;let cb=el.querySelector("input");cb.checked=!!data.tasks?.[i];el.classList.toggle("done",cb.checked);cb.addEventListener("change",()=>{data.tasks=data.tasks||{};data.tasks[i]=cb.checked;el.classList.toggle("done",cb.checked);save();updateStats()});dayList.appendChild(el)});
+const habitDate=document.getElementById("habitDate");
+function renderHabits(){let d=habitDate.value;let list=document.getElementById("habitList");list.innerHTML="";let vals=data.habits?.[d]||{};habits.forEach((h,i)=>{let label=document.createElement("label");label.className="check";label.innerHTML=`<input type="checkbox"><span>${h}</span>`;let cb=label.querySelector("input");cb.checked=!!vals[i];cb.addEventListener("change",()=>{data.habits=data.habits||{};data.habits[d]=data.habits[d]||{};data.habits[d][i]=cb.checked;save();renderHabits();updateStats()});list.appendChild(label)});let n=Object.values(vals).filter(Boolean).length;document.getElementById("habitSummary").textContent=`${n} of ${habits.length} habits completed`;document.getElementById("habitBar").style.width=(n/habits.length*100)+"%"}
+habitDate.addEventListener("change",renderHabits);renderHabits();
+const weeksEl=document.getElementById("weeks");weeks.forEach((w,i)=>{let d=document.createElement("details");d.className="week";d.open=i===0;d.innerHTML=`<summary>${w[0]}</summary><p>${w[1]}</p>`;weeksEl.appendChild(d)});
+function updateStats(){let n=Object.values(data.tasks||{}).filter(Boolean).length;document.getElementById("daysDone").textContent=n+"/30";document.getElementById("overallBar").style.width=(n/30*100)+"%";let today=todayISO(),idx=dateIndex(today);let hab=data.habits?.[today]||{};let hn=Object.values(hab).filter(Boolean).length;document.getElementById("habitDone").textContent=Math.round(hn/10*100)+"%";document.getElementById("streak").textContent=n;let label=idx>=0&&idx<30?`Today is Day ${idx+1} of your challenge.`:idx<0?"Your challenge begins December 7.": "Your 30-day challenge period has ended — celebrate your progress!";document.getElementById("todayLabel").textContent=label;document.getElementById("todayTask").textContent=idx>=0&&idx<30?`Day ${idx+1}: ${tasks[idx][1]}`:"Your challenge is ready. Start on December 7!"}
+updateStats();
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab))}));
+const journalDate=document.getElementById("journalDate"),mood=document.getElementById("mood"),journalText=document.getElementById("journalText");
+function loadJournal(){let v=data.journal?.[journalDate.value]||{};mood.value=v.mood||"";journalText.value=v.text||""}
+journalDate.addEventListener("change",loadJournal);loadJournal();
+document.getElementById("saveJournal").addEventListener("click",()=>{data.journal=data.journal||{};data.journal[journalDate.value]={mood:mood.value,text:journalText.value};save();document.getElementById("savedMsg").textContent=" Saved on this device ✓";setTimeout(()=>document.getElementById("savedMsg").textContent="",2500)});
+</script>
+</body>
+</html>
